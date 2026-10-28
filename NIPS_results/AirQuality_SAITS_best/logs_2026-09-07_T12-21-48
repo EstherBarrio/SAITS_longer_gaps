@@ -1,0 +1,217 @@
+2026-09-07 12:21:48,067 - args: Namespace(config_path='configs/AirQuality_SAITS_best.ini', test_mode=False, param_searching_mode=False, dataset_base_dir='generated_datasets', result_saving_base_dir='NIPS_results', seq_len=24, batch_size=128, num_workers=4, feature_num=132, dataset_name='AirQuality_seqlen24_01masked', dataset_path='generated_datasets\\AirQuality_seqlen24_01masked', eval_every_n_steps=7, MIT=True, ORT=True, lr=0.0008821387950693266, optimizer_type='adam', weight_decay=0.0, device='cpu', epochs=10000, early_stop_patience=30, model_saving_strategy='best', max_norm=0.0, imputation_loss_weight=1.0, reconstruction_loss_weight=1.0, model_name='AirQuality_SAITS_best', model_type='SAITS', input_with_mask=True, n_groups=1, n_group_inner_layers=1, param_sharing_strategy='inner_group', d_model=512, d_inner=512, n_head=4, d_k=128, d_v=64, dropout=0.0, diagonal_attention_mask=True, model_saving='NIPS_results\\AirQuality_SAITS_best\\models\\2026-09-07_T12-21-48', log_saving='NIPS_results\\AirQuality_SAITS_best\\logs')
+2026-09-07 12:21:48,067 - Config file path: configs/AirQuality_SAITS_best.ini
+2026-09-07 12:21:48,067 - Model name: AirQuality_SAITS_best
+2026-09-07 12:21:48,161 - Num of total trainable params is: 3072656
+2026-09-07 12:21:48,161 - Creating adam optimizer...
+2026-09-07 12:21:51,351 - Entering training mode...
+2026-09-07 12:21:51,410 - train set len is 850, batch size is 128,so each epoch has 7 steps
+2026-09-07 12:22:53,317 - best_imputation_MAE has been updated to 0.4184510409832001
+2026-09-07 12:22:53,416 - Saved model -> NIPS_results\AirQuality_SAITS_best\models\2026-09-07_T12-21-48\model_trainStep_7_valStep_1_imputationMAE_0.4185
+2026-09-07 12:23:47,605 - best_imputation_MAE has been updated to 0.3495582938194275
+2026-09-07 12:23:47,629 - Saved model -> NIPS_results\AirQuality_SAITS_best\models\2026-09-07_T12-21-48\model_trainStep_14_valStep_2_imputationMAE_0.3496
+2026-09-07 12:24:47,927 - best_imputation_MAE has been updated to 0.3039489686489105
+2026-09-07 12:24:47,950 - Saved model -> NIPS_results\AirQuality_SAITS_best\models\2026-09-07_T12-21-48\model_trainStep_21_valStep_3_imputationMAE_0.3039
+2026-09-07 12:25:43,077 - best_imputation_MAE has been updated to 0.26996907591819763
+2026-09-07 12:25:43,102 - Saved model -> NIPS_results\AirQuality_SAITS_best\models\2026-09-07_T12-21-48\model_trainStep_28_valStep_4_imputationMAE_0.2700
+2026-09-07 12:26:34,177 - best_imputation_MAE has been updated to 0.2540299892425537
+2026-09-07 12:26:34,213 - Saved model -> NIPS_results\AirQuality_SAITS_best\models\2026-09-07_T12-21-48\model_trainStep_35_valStep_5_imputationMAE_0.2540
+2026-09-07 12:27:37,354 - best_imputation_MAE has been updated to 0.23942779004573822
+2026-09-07 12:27:37,380 - Saved model -> NIPS_results\AirQuality_SAITS_best\models\2026-09-07_T12-21-48\model_trainStep_42_valStep_6_imputationMAE_0.2394
+2026-09-07 12:28:41,508 - best_imputation_MAE has been updated to 0.2288154810667038
+2026-09-07 12:28:41,537 - Saved model -> NIPS_results\AirQuality_SAITS_best\models\2026-09-07_T12-21-48\model_trainStep_49_valStep_7_imputationMAE_0.2288
+2026-09-07 12:29:46,459 - best_imputation_MAE has been updated to 0.2256746143102646
+2026-09-07 12:29:46,489 - Saved model -> NIPS_results\AirQuality_SAITS_best\models\2026-09-07_T12-21-48\model_trainStep_56_valStep_8_imputationMAE_0.2257
+2026-09-07 12:30:52,026 - best_imputation_MAE has been updated to 0.21288269758224487
+2026-09-07 12:30:52,051 - Saved model -> NIPS_results\AirQuality_SAITS_best\models\2026-09-07_T12-21-48\model_trainStep_63_valStep_9_imputationMAE_0.2129
+2026-09-07 12:31:52,219 - best_imputation_MAE has been updated to 0.21010799705982208
+2026-09-07 12:31:52,240 - Saved model -> NIPS_results\AirQuality_SAITS_best\models\2026-09-07_T12-21-48\model_trainStep_70_valStep_10_imputationMAE_0.2101
+2026-09-07 12:32:49,455 - best_imputation_MAE has been updated to 0.20438805222511292
+2026-09-07 12:32:49,489 - Saved model -> NIPS_results\AirQuality_SAITS_best\models\2026-09-07_T12-21-48\model_trainStep_77_valStep_11_imputationMAE_0.2044
+2026-09-07 12:33:48,441 - best_imputation_MAE has been updated to 0.20337466895580292
+2026-09-07 12:33:48,468 - Saved model -> NIPS_results\AirQuality_SAITS_best\models\2026-09-07_T12-21-48\model_trainStep_84_valStep_12_imputationMAE_0.2034
+2026-09-07 12:34:44,870 - best_imputation_MAE has been updated to 0.19614018499851227
+2026-09-07 12:34:44,894 - Saved model -> NIPS_results\AirQuality_SAITS_best\models\2026-09-07_T12-21-48\model_trainStep_91_valStep_13_imputationMAE_0.1961
+2026-09-07 12:36:32,223 - best_imputation_MAE has been updated to 0.195085808634758
+2026-09-07 12:36:32,252 - Saved model -> NIPS_results\AirQuality_SAITS_best\models\2026-09-07_T12-21-48\model_trainStep_105_valStep_15_imputationMAE_0.1951
+2026-09-07 12:37:27,527 - best_imputation_MAE has been updated to 0.19149816036224365
+2026-09-07 12:37:27,564 - Saved model -> NIPS_results\AirQuality_SAITS_best\models\2026-09-07_T12-21-48\model_trainStep_112_valStep_16_imputationMAE_0.1915
+2026-09-07 12:38:21,806 - best_imputation_MAE has been updated to 0.18859955668449402
+2026-09-07 12:38:21,830 - Saved model -> NIPS_results\AirQuality_SAITS_best\models\2026-09-07_T12-21-48\model_trainStep_119_valStep_17_imputationMAE_0.1886
+2026-09-07 12:39:12,048 - best_imputation_MAE has been updated to 0.18630802631378174
+2026-09-07 12:39:12,074 - Saved model -> NIPS_results\AirQuality_SAITS_best\models\2026-09-07_T12-21-48\model_trainStep_126_valStep_18_imputationMAE_0.1863
+2026-09-07 12:40:56,003 - best_imputation_MAE has been updated to 0.18490123748779297
+2026-09-07 12:40:56,029 - Saved model -> NIPS_results\AirQuality_SAITS_best\models\2026-09-07_T12-21-48\model_trainStep_140_valStep_20_imputationMAE_0.1849
+2026-09-07 12:41:50,704 - best_imputation_MAE has been updated to 0.18220190703868866
+2026-09-07 12:41:50,740 - Saved model -> NIPS_results\AirQuality_SAITS_best\models\2026-09-07_T12-21-48\model_trainStep_147_valStep_21_imputationMAE_0.1822
+2026-09-07 12:43:46,505 - best_imputation_MAE has been updated to 0.18059425055980682
+2026-09-07 12:43:46,544 - Saved model -> NIPS_results\AirQuality_SAITS_best\models\2026-09-07_T12-21-48\model_trainStep_161_valStep_23_imputationMAE_0.1806
+2026-09-07 12:44:41,097 - best_imputation_MAE has been updated to 0.1796519160270691
+2026-09-07 12:44:41,126 - Saved model -> NIPS_results\AirQuality_SAITS_best\models\2026-09-07_T12-21-48\model_trainStep_168_valStep_24_imputationMAE_0.1797
+2026-09-07 12:45:37,372 - best_imputation_MAE has been updated to 0.17875443398952484
+2026-09-07 12:45:37,395 - Saved model -> NIPS_results\AirQuality_SAITS_best\models\2026-09-07_T12-21-48\model_trainStep_175_valStep_25_imputationMAE_0.1788
+2026-09-07 12:46:35,752 - best_imputation_MAE has been updated to 0.17616932094097137
+2026-09-07 12:46:35,789 - Saved model -> NIPS_results\AirQuality_SAITS_best\models\2026-09-07_T12-21-48\model_trainStep_182_valStep_26_imputationMAE_0.1762
+2026-09-07 12:47:38,896 - best_imputation_MAE has been updated to 0.17601744830608368
+2026-09-07 12:47:38,924 - Saved model -> NIPS_results\AirQuality_SAITS_best\models\2026-09-07_T12-21-48\model_trainStep_189_valStep_27_imputationMAE_0.1760
+2026-09-07 12:49:32,859 - best_imputation_MAE has been updated to 0.17529946565628052
+2026-09-07 12:49:32,891 - Saved model -> NIPS_results\AirQuality_SAITS_best\models\2026-09-07_T12-21-48\model_trainStep_203_valStep_29_imputationMAE_0.1753
+2026-09-07 12:50:22,981 - best_imputation_MAE has been updated to 0.1740250438451767
+2026-09-07 12:50:23,006 - Saved model -> NIPS_results\AirQuality_SAITS_best\models\2026-09-07_T12-21-48\model_trainStep_210_valStep_30_imputationMAE_0.1740
+2026-09-07 12:51:13,436 - best_imputation_MAE has been updated to 0.17004206776618958
+2026-09-07 12:51:13,457 - Saved model -> NIPS_results\AirQuality_SAITS_best\models\2026-09-07_T12-21-48\model_trainStep_217_valStep_31_imputationMAE_0.1700
+2026-09-07 12:52:03,519 - best_imputation_MAE has been updated to 0.16961072385311127
+2026-09-07 12:52:03,547 - Saved model -> NIPS_results\AirQuality_SAITS_best\models\2026-09-07_T12-21-48\model_trainStep_224_valStep_32_imputationMAE_0.1696
+2026-09-07 12:52:59,826 - best_imputation_MAE has been updated to 0.16791556775569916
+2026-09-07 12:52:59,856 - Saved model -> NIPS_results\AirQuality_SAITS_best\models\2026-09-07_T12-21-48\model_trainStep_231_valStep_33_imputationMAE_0.1679
+2026-09-07 12:58:29,517 - best_imputation_MAE has been updated to 0.16770324110984802
+2026-09-07 12:58:29,562 - Saved model -> NIPS_results\AirQuality_SAITS_best\models\2026-09-07_T12-21-48\model_trainStep_273_valStep_39_imputationMAE_0.1677
+2026-09-07 13:01:13,288 - best_imputation_MAE has been updated to 0.16624236106872559
+2026-09-07 13:01:13,315 - Saved model -> NIPS_results\AirQuality_SAITS_best\models\2026-09-07_T12-21-48\model_trainStep_294_valStep_42_imputationMAE_0.1662
+2026-09-07 13:02:07,542 - best_imputation_MAE has been updated to 0.16577011346817017
+2026-09-07 13:02:07,568 - Saved model -> NIPS_results\AirQuality_SAITS_best\models\2026-09-07_T12-21-48\model_trainStep_301_valStep_43_imputationMAE_0.1658
+2026-09-07 13:03:09,040 - best_imputation_MAE has been updated to 0.16457274556159973
+2026-09-07 13:03:09,069 - Saved model -> NIPS_results\AirQuality_SAITS_best\models\2026-09-07_T12-21-48\model_trainStep_308_valStep_44_imputationMAE_0.1646
+2026-09-07 13:04:07,689 - best_imputation_MAE has been updated to 0.16440729796886444
+2026-09-07 13:04:07,712 - Saved model -> NIPS_results\AirQuality_SAITS_best\models\2026-09-07_T12-21-48\model_trainStep_315_valStep_45_imputationMAE_0.1644
+2026-09-07 13:05:36,409 - best_imputation_MAE has been updated to 0.16305316984653473
+2026-09-07 13:05:36,441 - Saved model -> NIPS_results\AirQuality_SAITS_best\models\2026-09-07_T12-21-48\model_trainStep_322_valStep_46_imputationMAE_0.1631
+2026-09-07 13:06:54,044 - best_imputation_MAE has been updated to 0.1624882072210312
+2026-09-07 13:06:54,077 - Saved model -> NIPS_results\AirQuality_SAITS_best\models\2026-09-07_T12-21-48\model_trainStep_329_valStep_47_imputationMAE_0.1625
+2026-09-07 13:09:23,638 - best_imputation_MAE has been updated to 0.16221344470977783
+2026-09-07 13:09:23,676 - Saved model -> NIPS_results\AirQuality_SAITS_best\models\2026-09-07_T12-21-48\model_trainStep_343_valStep_49_imputationMAE_0.1622
+2026-09-07 13:10:32,646 - best_imputation_MAE has been updated to 0.1613595336675644
+2026-09-07 13:10:32,680 - Saved model -> NIPS_results\AirQuality_SAITS_best\models\2026-09-07_T12-21-48\model_trainStep_350_valStep_50_imputationMAE_0.1614
+2026-09-07 13:12:35,689 - best_imputation_MAE has been updated to 0.16055884957313538
+2026-09-07 13:12:35,735 - Saved model -> NIPS_results\AirQuality_SAITS_best\models\2026-09-07_T12-21-48\model_trainStep_364_valStep_52_imputationMAE_0.1606
+2026-09-07 13:15:52,078 - best_imputation_MAE has been updated to 0.1597520112991333
+2026-09-07 13:15:52,125 - Saved model -> NIPS_results\AirQuality_SAITS_best\models\2026-09-07_T12-21-48\model_trainStep_385_valStep_55_imputationMAE_0.1598
+2026-09-07 13:18:05,889 - best_imputation_MAE has been updated to 0.15923568606376648
+2026-09-07 13:18:05,919 - Saved model -> NIPS_results\AirQuality_SAITS_best\models\2026-09-07_T12-21-48\model_trainStep_399_valStep_57_imputationMAE_0.1592
+2026-09-07 13:21:53,789 - best_imputation_MAE has been updated to 0.1582060158252716
+2026-09-07 13:21:53,821 - Saved model -> NIPS_results\AirQuality_SAITS_best\models\2026-09-07_T12-21-48\model_trainStep_427_valStep_61_imputationMAE_0.1582
+2026-09-07 13:22:55,911 - best_imputation_MAE has been updated to 0.15653331577777863
+2026-09-07 13:22:55,945 - Saved model -> NIPS_results\AirQuality_SAITS_best\models\2026-09-07_T12-21-48\model_trainStep_434_valStep_62_imputationMAE_0.1565
+2026-09-07 13:28:48,864 - best_imputation_MAE has been updated to 0.1549791395664215
+2026-09-07 13:28:48,910 - Saved model -> NIPS_results\AirQuality_SAITS_best\models\2026-09-07_T12-21-48\model_trainStep_476_valStep_68_imputationMAE_0.1550
+2026-09-07 13:33:22,145 - best_imputation_MAE has been updated to 0.1549215465784073
+2026-09-07 13:33:22,171 - Saved model -> NIPS_results\AirQuality_SAITS_best\models\2026-09-07_T12-21-48\model_trainStep_511_valStep_73_imputationMAE_0.1549
+2026-09-07 13:34:11,567 - best_imputation_MAE has been updated to 0.15479394793510437
+2026-09-07 13:34:11,588 - Saved model -> NIPS_results\AirQuality_SAITS_best\models\2026-09-07_T12-21-48\model_trainStep_518_valStep_74_imputationMAE_0.1548
+2026-09-07 13:37:29,296 - best_imputation_MAE has been updated to 0.15320110321044922
+2026-09-07 13:37:29,327 - Saved model -> NIPS_results\AirQuality_SAITS_best\models\2026-09-07_T12-21-48\model_trainStep_546_valStep_78_imputationMAE_0.1532
+2026-09-07 13:41:49,081 - best_imputation_MAE has been updated to 0.1520874798297882
+2026-09-07 13:41:49,108 - Saved model -> NIPS_results\AirQuality_SAITS_best\models\2026-09-07_T12-21-48\model_trainStep_581_valStep_83_imputationMAE_0.1521
+2026-09-07 13:42:38,264 - best_imputation_MAE has been updated to 0.15143904089927673
+2026-09-07 13:42:38,284 - Saved model -> NIPS_results\AirQuality_SAITS_best\models\2026-09-07_T12-21-48\model_trainStep_588_valStep_84_imputationMAE_0.1514
+2026-09-07 13:46:51,842 - best_imputation_MAE has been updated to 0.15023167431354523
+2026-09-07 13:46:51,862 - Saved model -> NIPS_results\AirQuality_SAITS_best\models\2026-09-07_T12-21-48\model_trainStep_623_valStep_89_imputationMAE_0.1502
+2026-09-07 13:48:41,014 - best_imputation_MAE has been updated to 0.14962150156497955
+2026-09-07 13:48:41,038 - Saved model -> NIPS_results\AirQuality_SAITS_best\models\2026-09-07_T12-21-48\model_trainStep_637_valStep_91_imputationMAE_0.1496
+2026-09-07 13:49:30,819 - best_imputation_MAE has been updated to 0.1485850214958191
+2026-09-07 13:49:30,845 - Saved model -> NIPS_results\AirQuality_SAITS_best\models\2026-09-07_T12-21-48\model_trainStep_644_valStep_92_imputationMAE_0.1486
+2026-09-07 13:53:46,471 - best_imputation_MAE has been updated to 0.14857640862464905
+2026-09-07 13:53:46,493 - Saved model -> NIPS_results\AirQuality_SAITS_best\models\2026-09-07_T12-21-48\model_trainStep_679_valStep_97_imputationMAE_0.1486
+2026-09-07 14:00:27,823 - best_imputation_MAE has been updated to 0.14831407368183136
+2026-09-07 14:00:27,848 - Saved model -> NIPS_results\AirQuality_SAITS_best\models\2026-09-07_T12-21-48\model_trainStep_735_valStep_105_imputationMAE_0.1483
+2026-09-07 14:01:17,037 - best_imputation_MAE has been updated to 0.14742910861968994
+2026-09-07 14:01:17,059 - Saved model -> NIPS_results\AirQuality_SAITS_best\models\2026-09-07_T12-21-48\model_trainStep_742_valStep_106_imputationMAE_0.1474
+2026-09-07 14:05:32,152 - best_imputation_MAE has been updated to 0.14728836715221405
+2026-09-07 14:05:32,179 - Saved model -> NIPS_results\AirQuality_SAITS_best\models\2026-09-07_T12-21-48\model_trainStep_777_valStep_111_imputationMAE_0.1473
+2026-09-07 14:06:21,599 - best_imputation_MAE has been updated to 0.14614170789718628
+2026-09-07 14:06:21,622 - Saved model -> NIPS_results\AirQuality_SAITS_best\models\2026-09-07_T12-21-48\model_trainStep_784_valStep_112_imputationMAE_0.1461
+2026-09-07 14:07:12,297 - best_imputation_MAE has been updated to 0.145286425948143
+2026-09-07 14:07:12,332 - Saved model -> NIPS_results\AirQuality_SAITS_best\models\2026-09-07_T12-21-48\model_trainStep_791_valStep_113_imputationMAE_0.1453
+2026-09-07 14:08:59,682 - best_imputation_MAE has been updated to 0.14505396783351898
+2026-09-07 14:08:59,700 - Saved model -> NIPS_results\AirQuality_SAITS_best\models\2026-09-07_T12-21-48\model_trainStep_805_valStep_115_imputationMAE_0.1451
+2026-09-07 14:11:28,726 - best_imputation_MAE has been updated to 0.14481303095817566
+2026-09-07 14:11:28,754 - Saved model -> NIPS_results\AirQuality_SAITS_best\models\2026-09-07_T12-21-48\model_trainStep_826_valStep_118_imputationMAE_0.1448
+2026-09-07 14:19:12,653 - best_imputation_MAE has been updated to 0.14360982179641724
+2026-09-07 14:19:12,677 - Saved model -> NIPS_results\AirQuality_SAITS_best\models\2026-09-07_T12-21-48\model_trainStep_889_valStep_127_imputationMAE_0.1436
+2026-09-07 14:20:03,453 - best_imputation_MAE has been updated to 0.14301498234272003
+2026-09-07 14:20:03,478 - Saved model -> NIPS_results\AirQuality_SAITS_best\models\2026-09-07_T12-21-48\model_trainStep_896_valStep_128_imputationMAE_0.1430
+2026-09-07 14:23:26,946 - best_imputation_MAE has been updated to 0.1423787623643875
+2026-09-07 14:23:26,969 - Saved model -> NIPS_results\AirQuality_SAITS_best\models\2026-09-07_T12-21-48\model_trainStep_924_valStep_132_imputationMAE_0.1424
+2026-09-07 14:35:43,142 - best_imputation_MAE has been updated to 0.14191178977489471
+2026-09-07 14:35:43,186 - Saved model -> NIPS_results\AirQuality_SAITS_best\models\2026-09-07_T12-21-48\model_trainStep_1022_valStep_146_imputationMAE_0.1419
+2026-09-07 14:37:21,079 - best_imputation_MAE has been updated to 0.14017169177532196
+2026-09-07 14:37:21,103 - Saved model -> NIPS_results\AirQuality_SAITS_best\models\2026-09-07_T12-21-48\model_trainStep_1036_valStep_148_imputationMAE_0.1402
+2026-09-07 14:46:19,900 - best_imputation_MAE has been updated to 0.13964338600635529
+2026-09-07 14:46:19,950 - Saved model -> NIPS_results\AirQuality_SAITS_best\models\2026-09-07_T12-21-48\model_trainStep_1099_valStep_157_imputationMAE_0.1396
+2026-09-07 14:56:18,776 - best_imputation_MAE has been updated to 0.1395188719034195
+2026-09-07 14:56:18,837 - Saved model -> NIPS_results\AirQuality_SAITS_best\models\2026-09-07_T12-21-48\model_trainStep_1162_valStep_166_imputationMAE_0.1395
+2026-09-07 14:57:28,260 - best_imputation_MAE has been updated to 0.13941018283367157
+2026-09-07 14:57:28,295 - Saved model -> NIPS_results\AirQuality_SAITS_best\models\2026-09-07_T12-21-48\model_trainStep_1169_valStep_167_imputationMAE_0.1394
+2026-09-07 15:07:57,214 - best_imputation_MAE has been updated to 0.13818220794200897
+2026-09-07 15:07:57,252 - Saved model -> NIPS_results\AirQuality_SAITS_best\models\2026-09-07_T12-21-48\model_trainStep_1246_valStep_178_imputationMAE_0.1382
+2026-09-07 15:08:50,994 - best_imputation_MAE has been updated to 0.1377587467432022
+2026-09-07 15:08:51,026 - Saved model -> NIPS_results\AirQuality_SAITS_best\models\2026-09-07_T12-21-48\model_trainStep_1253_valStep_179_imputationMAE_0.1378
+2026-09-07 15:22:26,699 - best_imputation_MAE has been updated to 0.13741344213485718
+2026-09-07 15:22:26,752 - Saved model -> NIPS_results\AirQuality_SAITS_best\models\2026-09-07_T12-21-48\model_trainStep_1351_valStep_193_imputationMAE_0.1374
+2026-09-07 15:23:48,551 - best_imputation_MAE has been updated to 0.13658319413661957
+2026-09-07 15:23:48,586 - Saved model -> NIPS_results\AirQuality_SAITS_best\models\2026-09-07_T12-21-48\model_trainStep_1358_valStep_194_imputationMAE_0.1366
+2026-09-07 15:30:19,189 - best_imputation_MAE has been updated to 0.1363678276538849
+2026-09-07 15:30:19,264 - Saved model -> NIPS_results\AirQuality_SAITS_best\models\2026-09-07_T12-21-48\model_trainStep_1393_valStep_199_imputationMAE_0.1364
+2026-09-07 15:35:18,228 - best_imputation_MAE has been updated to 0.13615228235721588
+2026-09-07 15:35:18,277 - Saved model -> NIPS_results\AirQuality_SAITS_best\models\2026-09-07_T12-21-48\model_trainStep_1421_valStep_203_imputationMAE_0.1362
+2026-09-07 15:42:32,529 - best_imputation_MAE has been updated to 0.13612841069698334
+2026-09-07 15:42:32,752 - Saved model -> NIPS_results\AirQuality_SAITS_best\models\2026-09-07_T12-21-48\model_trainStep_1463_valStep_209_imputationMAE_0.1361
+2026-09-07 15:54:20,869 - best_imputation_MAE has been updated to 0.1350526362657547
+2026-09-07 15:54:20,928 - Saved model -> NIPS_results\AirQuality_SAITS_best\models\2026-09-07_T12-21-48\model_trainStep_1533_valStep_219_imputationMAE_0.1351
+2026-09-07 15:59:11,928 - best_imputation_MAE has been updated to 0.1345207393169403
+2026-09-07 15:59:11,977 - Saved model -> NIPS_results\AirQuality_SAITS_best\models\2026-09-07_T12-21-48\model_trainStep_1561_valStep_223_imputationMAE_0.1345
+2026-09-07 16:01:12,868 - best_imputation_MAE has been updated to 0.13441088795661926
+2026-09-07 16:01:12,894 - Saved model -> NIPS_results\AirQuality_SAITS_best\models\2026-09-07_T12-21-48\model_trainStep_1575_valStep_225_imputationMAE_0.1344
+2026-09-07 16:17:04,067 - best_imputation_MAE has been updated to 0.13389301300048828
+2026-09-07 16:17:04,141 - Saved model -> NIPS_results\AirQuality_SAITS_best\models\2026-09-07_T12-21-48\model_trainStep_1673_valStep_239_imputationMAE_0.1339
+2026-09-07 16:22:06,643 - best_imputation_MAE has been updated to 0.13388963043689728
+2026-09-07 16:22:06,691 - Saved model -> NIPS_results\AirQuality_SAITS_best\models\2026-09-07_T12-21-48\model_trainStep_1701_valStep_243_imputationMAE_0.1339
+2026-09-07 16:33:26,918 - best_imputation_MAE has been updated to 0.13301947712898254
+2026-09-07 16:33:26,992 - Saved model -> NIPS_results\AirQuality_SAITS_best\models\2026-09-07_T12-21-48\model_trainStep_1764_valStep_252_imputationMAE_0.1330
+2026-09-07 16:36:43,410 - best_imputation_MAE has been updated to 0.13290365040302277
+2026-09-07 16:36:43,468 - Saved model -> NIPS_results\AirQuality_SAITS_best\models\2026-09-07_T12-21-48\model_trainStep_1778_valStep_254_imputationMAE_0.1329
+2026-09-07 16:53:03,165 - best_imputation_MAE has been updated to 0.13273504376411438
+2026-09-07 16:53:03,225 - Saved model -> NIPS_results\AirQuality_SAITS_best\models\2026-09-07_T12-21-48\model_trainStep_1869_valStep_267_imputationMAE_0.1327
+2026-09-07 17:21:11,664 - best_imputation_MAE has been updated to 0.13168282806873322
+2026-09-07 17:21:11,757 - Saved model -> NIPS_results\AirQuality_SAITS_best\models\2026-09-07_T12-21-48\model_trainStep_1995_valStep_285_imputationMAE_0.1317
+2026-09-07 17:31:12,268 - best_imputation_MAE has been updated to 0.13106197118759155
+2026-09-07 17:31:12,321 - Saved model -> NIPS_results\AirQuality_SAITS_best\models\2026-09-07_T12-21-48\model_trainStep_2030_valStep_290_imputationMAE_0.1311
+2026-09-07 17:49:00,240 - best_imputation_MAE has been updated to 0.13081569969654083
+2026-09-07 17:49:00,287 - Saved model -> NIPS_results\AirQuality_SAITS_best\models\2026-09-07_T12-21-48\model_trainStep_2093_valStep_299_imputationMAE_0.1308
+2026-09-07 18:15:00,488 - best_imputation_MAE has been updated to 0.13075228035449982
+2026-09-07 18:15:00,567 - Saved model -> NIPS_results\AirQuality_SAITS_best\models\2026-09-07_T12-21-48\model_trainStep_2184_valStep_312_imputationMAE_0.1308
+2026-09-07 18:28:51,687 - best_imputation_MAE has been updated to 0.13028684258460999
+2026-09-07 18:28:51,730 - Saved model -> NIPS_results\AirQuality_SAITS_best\models\2026-09-07_T12-21-48\model_trainStep_2233_valStep_319_imputationMAE_0.1303
+2026-09-07 18:38:41,033 - best_imputation_MAE has been updated to 0.12926951050758362
+2026-09-07 18:38:41,073 - Saved model -> NIPS_results\AirQuality_SAITS_best\models\2026-09-07_T12-21-48\model_trainStep_2268_valStep_324_imputationMAE_0.1293
+2026-09-07 19:36:26,809 - best_imputation_MAE has been updated to 0.12880520522594452
+2026-09-07 19:36:26,879 - Saved model -> NIPS_results\AirQuality_SAITS_best\models\2026-09-07_T12-21-48\model_trainStep_2471_valStep_353_imputationMAE_0.1288
+2026-09-07 20:34:20,696 - best_imputation_MAE has been updated to 0.12875384092330933
+2026-09-07 20:34:20,767 - Saved model -> NIPS_results\AirQuality_SAITS_best\models\2026-09-07_T12-21-48\model_trainStep_2674_valStep_382_imputationMAE_0.1288
+2026-09-07 20:42:17,263 - best_imputation_MAE has been updated to 0.12860515713691711
+2026-09-07 20:42:17,319 - Saved model -> NIPS_results\AirQuality_SAITS_best\models\2026-09-07_T12-21-48\model_trainStep_2702_valStep_386_imputationMAE_0.1286
+2026-09-07 21:03:56,961 - best_imputation_MAE has been updated to 0.12824885547161102
+2026-09-07 21:03:57,005 - Saved model -> NIPS_results\AirQuality_SAITS_best\models\2026-09-07_T12-21-48\model_trainStep_2779_valStep_397_imputationMAE_0.1282
+2026-09-07 21:13:53,401 - best_imputation_MAE has been updated to 0.12771403789520264
+2026-09-07 21:13:53,450 - Saved model -> NIPS_results\AirQuality_SAITS_best\models\2026-09-07_T12-21-48\model_trainStep_2814_valStep_402_imputationMAE_0.1277
+2026-09-08 10:14:29,411 - best_imputation_MAE has been updated to 0.127634197473526
+2026-09-08 10:14:29,471 - Saved model -> NIPS_results\AirQuality_SAITS_best\models\2026-09-07_T12-21-48\model_trainStep_3003_valStep_429_imputationMAE_0.1276
+2026-09-08 10:23:06,724 - best_imputation_MAE has been updated to 0.1273554563522339
+2026-09-08 10:23:06,782 - Saved model -> NIPS_results\AirQuality_SAITS_best\models\2026-09-07_T12-21-48\model_trainStep_3059_valStep_437_imputationMAE_0.1274
+2026-09-08 10:24:10,779 - best_imputation_MAE has been updated to 0.12700851261615753
+2026-09-08 10:24:10,806 - Saved model -> NIPS_results\AirQuality_SAITS_best\models\2026-09-07_T12-21-48\model_trainStep_3066_valStep_438_imputationMAE_0.1270
+2026-09-08 10:30:54,436 - best_imputation_MAE has been updated to 0.12687167525291443
+2026-09-08 10:30:54,492 - Saved model -> NIPS_results\AirQuality_SAITS_best\models\2026-09-07_T12-21-48\model_trainStep_3101_valStep_443_imputationMAE_0.1269
+2026-09-08 11:01:15,262 - best_imputation_MAE has been updated to 0.12686926126480103
+2026-09-08 11:01:15,322 - Saved model -> NIPS_results\AirQuality_SAITS_best\models\2026-09-07_T12-21-48\model_trainStep_3255_valStep_465_imputationMAE_0.1269
+2026-09-08 11:16:11,927 - best_imputation_MAE has been updated to 0.12660937011241913
+2026-09-08 11:16:11,980 - Saved model -> NIPS_results\AirQuality_SAITS_best\models\2026-09-07_T12-21-48\model_trainStep_3339_valStep_477_imputationMAE_0.1266
+2026-09-08 11:28:15,769 - best_imputation_MAE has been updated to 0.1265604943037033
+2026-09-08 11:28:15,799 - Saved model -> NIPS_results\AirQuality_SAITS_best\models\2026-09-07_T12-21-48\model_trainStep_3430_valStep_490_imputationMAE_0.1266
+2026-09-08 11:30:04,816 - best_imputation_MAE has been updated to 0.12647853791713715
+2026-09-08 11:30:04,852 - Saved model -> NIPS_results\AirQuality_SAITS_best\models\2026-09-07_T12-21-48\model_trainStep_3444_valStep_492_imputationMAE_0.1265
+2026-09-08 11:41:02,223 - best_imputation_MAE has been updated to 0.12585584819316864
+2026-09-08 11:41:02,251 - Saved model -> NIPS_results\AirQuality_SAITS_best\models\2026-09-07_T12-21-48\model_trainStep_3528_valStep_504_imputationMAE_0.1259
+2026-09-08 12:09:23,971 - early_stop_patience has been exhausted, stop training now
+2026-09-08 12:09:23,983 - Early stopping worked, stop now...
+2026-09-08 12:09:25,269 - Finished all epochs. Stop training now.
+2026-09-08 12:09:25,273 - All Done.

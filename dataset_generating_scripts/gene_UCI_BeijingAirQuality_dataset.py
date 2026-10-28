@@ -75,18 +75,18 @@ if __name__ == "__main__":
 
     df_collector = []
     station_name_collector = []
-    file_list = os.listdir(args.file_path)
+    file_list = os.listdir(args.file_path) # obtiene todos los archivos de esa carpeta
     for filename in file_list:
         file_path = os.path.join(args.file_path, filename)
-        current_df = pd.read_csv(file_path)
+        current_df = pd.read_csv(file_path) # para cada archivo
         current_df["date_time"] = pd.to_datetime(
             current_df[["year", "month", "day", "hour"]]
-        )
+        ) # construye una unica variable temporal combinando year, month, day, hour para crear una unica columna, date_time
         station_name_collector.append(current_df.loc[0, "station"])
         # remove duplicated date info and wind direction, which is a categorical col
         current_df = current_df.drop(
             ["year", "month", "day", "hour", "wd", "No", "station"], axis=1
-        )
+        ) # se eliminan las variables temporales originales, wd porque es una variable categorica, no porque es la fila y station porque se incorpora a las variables
         df_collector.append(current_df)
         logger.info(f"reading {file_path}, data shape {current_df.shape}")
 
@@ -95,7 +95,7 @@ if __name__ == "__main__":
     )
     date_time = df_collector[0]["date_time"]
     df_collector = [i.drop("date_time", axis=1) for i in df_collector]
-    df = pd.concat(df_collector, axis=1)
+    df = pd.concat(df_collector, axis=1) # pone los datos de las estaciones una al lado de la otra 
     args.feature_names = [
         station + "_" + feature
         for station in station_name_collector
@@ -109,7 +109,7 @@ if __name__ == "__main__":
     )
 
     df["date_time"] = date_time
-    unique_months = df["date_time"].dt.to_period("M").unique()
+    unique_months = df["date_time"].dt.to_period("M").unique() # se obtienen los meses
     selected_as_test = unique_months[:10]  # select first 3 months as test set
     logger.info(f"months selected as test set are {selected_as_test}")
     selected_as_val = unique_months[10:20]  # select the 4th - the 6th months as val set

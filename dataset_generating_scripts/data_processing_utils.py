@@ -40,14 +40,9 @@ def window_truncate(feature_vectors, seq_len, sliding_len=None):
     sliding_len: size of the sliding window
     """
     sliding_len = seq_len if sliding_len is None else sliding_len
-    total_len = feature_vectors.shape[0]
-    start_indices = np.asarray(range(total_len // sliding_len)) * sliding_len
-    if total_len - start_indices[-1] * sliding_len < seq_len:  # remove the last one if left length is not enough
-        start_indices = start_indices[:-1]
-    sample_collector = []
-    for idx in start_indices:
-        sample_collector.append(feature_vectors[idx: idx + seq_len])
-    return np.asarray(sample_collector).astype('float32')
+    starts = np.arange(0, feature_vectors.shape[0] - seq_len + 1, sliding_len)
+    return np.asarray([feature_vectors[i:i + seq_len] for i in starts]).astype("float32")
+    
 
 
 def random_mask(vector, artificial_missing_rate):
@@ -57,15 +52,60 @@ def random_mask(vector, artificial_missing_rate):
     indices = np.random.choice(indices, int(len(indices) * artificial_missing_rate))
     return indices
 
+# defino esta funcion para hacer huecos mas grandes, por defecto el hueco es uno, pero se puede cambiar
+def block_starts_1d(obs, rate, gap_len):
+    """obs: bool [T] (True = dato real). Inicios de bloques de gap_len horas totalmente
+    observadas, sin solape ni contacto entre sí."""
+    T = len(obs)
+    if T < gap_len:
+        return []
+    expected = obs.sum() * rate / gap_len
+    n_blocks = int(expected) + int(np.random.random() < expected - int(expected))
+    if n_blocks == 0:
+        return []
+    valid = np.convolve(obs.astype(int), np.ones(gap_len, int), "valid") == gap_len
+    candidates = np.random.permutation(np.flatnonzero(valid))
+    margin = 1 if gap_len > 1 else 0
+    taken = np.zeros(T, bool)
+    chosen = []
+    for s in candidates:
+        if len(chosen) >= n_blocks:
+            break
+        if taken[max(0, s - margin): min(T, s + gap_len + margin)].any():
+            continue
+        taken[s:s + gap_len] = True
+        chosen.append(s)
+    return chosen
 
+def add_artificial_mask(X, artificial_missing_rate, set_name, gap_len=1):
+    """gap_len: int, o lista de enteros (se elige uno al azar por ventana)."""
+    sample_num, seq_len, feature_num = X.shape
+    if set_name == "train":
+        mask = (~np.isnan(X)).astype(np.float32)
+        empirical_mean_for_GRUD = np.sum(mask * np.nan_to_num(X), axis=(0, 1)) / np.sum(mask, axis=(0, 1))
+        return {"X": X, "empirical_mean_for_GRUD": empirical_mean_for_GRUD}
+
+    gap_lens = [gap_len] if isinstance(gap_len, int) else list(gap_len)
+    X_hat = np.copy(X)
+    for n in range(sample_num):
+        g = int(np.random.choice(gap_lens))
+        for f in range(feature_num):
+            for s in block_starts_1d(~np.isnan(X[n, :, f]), artificial_missing_rate, g):
+                X_hat[n, s:s + g, f] = np.nan
+    missing_mask = (~np.isnan(X_hat)).astype(np.float32)
+    indicating_mask = ((~np.isnan(X_hat)) ^ (~np.isnan(X))).astype(np.float32)
+    return {"X": X, "X_hat": X_hat, "missing_mask": missing_mask, "indicating_mask": indicating_mask}
+
+# Cambio la definicion de esta funcion: el codigo de la funcion con huecos de tamaño>1 esta arriba
+"""
 def add_artificial_mask(X, artificial_missing_rate, set_name):
-    """Add artificial missing values.
+    """"""Add artificial missing values.
     Parameters
     ----------
     X: feature vectors
     artificial_missing_rate: rate of artificial missing values that are going to be create
     set_name: dataset name, train/val/test
-    """
+    """""""
     sample_num, seq_len, feature_num = X.shape
     if set_name == "train":
         # if this is train set, we don't need add artificial missing values right now.
@@ -102,7 +142,7 @@ def add_artificial_mask(X, artificial_missing_rate, set_name):
         }
 
     return data_dict
-
+"""
 
 def saving_into_h5(saving_dir, data_dict, classification_dataset):
     """Save data into h5 file.

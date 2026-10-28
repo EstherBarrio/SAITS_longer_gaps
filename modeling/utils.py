@@ -148,16 +148,17 @@ def str2bool(v):
 def setup_logger(log_file_path, log_name, mode="a"):
     """set up log file
     mode : 'a'/'w' mean append/overwrite,
+    crea el sistema de registro del entrenamiento, enviando los mensajes de logger.INFO() a la consola y a un archivo de log
     """
-    logger = logging.getLogger(log_name)
-    logger.setLevel(logging.INFO)
+    logger = logging.getLogger(log_name) #crea/ recupera el logger
+    logger.setLevel(logging.INFO) #registrar mensajes de nivel INFO o mas importantes
 
-    fh = logging.FileHandler(log_file_path, mode=mode)
+    fh = logging.FileHandler(log_file_path, mode=mode) #guardar los mensajes en un archivo (fh, file handler)
     fh.setLevel(logging.INFO)
-    ch = logging.StreamHandler()
+    ch = logging.StreamHandler() # mostrar los mensajes en la pantalla (ch, console handler)
     ch.setLevel(logging.INFO)
 
-    formatter = logging.Formatter("%(asctime)s - %(message)s")
+    formatter = logging.Formatter("%(asctime)s - %(message)s") #define como se escriben los mensajes (fecha y hora-mensaje)
     fh.setFormatter(formatter)
     ch.setFormatter(formatter)
     # add the handlers to the logger

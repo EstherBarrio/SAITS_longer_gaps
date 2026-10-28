@@ -94,6 +94,8 @@ def read_arguments(arg_parser, cfg_parser):
     arg_parser.lr = cfg_parser.getfloat("training", "lr")
     arg_parser.optimizer_type = cfg_parser.get("training", "optimizer_type")
     arg_parser.weight_decay = cfg_parser.getfloat("training", "weight_decay")
+    arg_parser.artificial_missing_rate = cfg_parser.getfloat("training", "artificial_missing_rate", fallback=0.2)
+    arg_parser.gap_lens = [int(g) for g in cfg_parser.get("training", "gap_lens", fallback="1").split(",")]
     arg_parser.device = cfg_parser.get("training", "device")
     arg_parser.epochs = cfg_parser.getint("training", "epochs")
     arg_parser.early_stop_patience = cfg_parser.getint(
@@ -156,15 +158,16 @@ def process_each_training_step(
     results, optimizer, val_dataloader, training_controller, summary_writer, logger
 ):
     """process each training step and return whether to early stop"""
-    state_dict = training_controller(stage="train")
+    state_dict = training_controller(stage="train") # actualiza el contador
+    # controla pasos del entrenamiento, validación, early stopping, mejor modelo
     # apply gradient clipping if args.max_norm != 0
-    if args.max_norm != 0:
+    if args.max_norm != 0: # el Gradient clipping limita el tamaño de los gradientes
         nn.utils.clip_grad_norm_(model.parameters(), max_norm=args.max_norm)
-    results["total_loss"].backward()
-    optimizer.step()
+    results["total_loss"].backward() # backpropagation
+    optimizer.step() #actualización de pesos
 
     summary_write_into_tb(summary_writer, results, state_dict["train_step"], "train")
-    if state_dict["train_step"] % args.eval_every_n_steps == 0:
+    if state_dict["train_step"] % args.eval_every_n_steps == 0: # cada cierto nº de pasos hace validacion
         state_dict_from_val = validate(
             model, val_dataloader, summary_writer, training_controller, logger
         )
@@ -243,7 +246,7 @@ def model_processing(
                         "deltas": back_deltas,
                     },
                 }
-            else:
+            else: # esto para SAITS
                 indices, X, missing_mask, X_holdout, indicating_mask = map(
                     lambda x: x.to(args.device), data
                 )
@@ -254,7 +257,7 @@ def model_processing(
                     "X_holdout": X_holdout,
                     "indicating_mask": indicating_mask,
                 }
-            results = result_processing(model(inputs, stage))
+            results = result_processing(model(inputs, stage)) # ejecuta SAITS
             early_stopping = process_each_training_step(
                 results,
                 optimizer,
@@ -320,8 +323,8 @@ def train(
     for epoch in range(args.epochs):
         early_stopping = False
         args.final_epoch = True if epoch == args.epochs - 1 else False
-        for idx, data in enumerate(train_dataloader):
-            model.train()
+        for idx, data in enumerate(train_dataloader): # recorre los batches
+            model.train() # para cada batch
             early_stopping = model_processing(
                 data,
                 model,
@@ -350,8 +353,8 @@ def validate(model, val_iter, summary_writer, training_controller, logger):
         reconstruction_MAE_collector,
     ) = ([], [], [], [])
 
-    with torch.no_grad():
-        for idx, data in enumerate(val_iter):
+    with torch.no_grad(): # no se calculan gradientes, no se actualizan los pesos en la validacion
+        for idx, data in enumerate(val_iter): # para cada batch
             inputs, results = model_processing(data, model, "val")
             evalX_collector.append(inputs["X_holdout"])
             evalMask_collector.append(inputs["indicating_mask"])
@@ -367,7 +370,7 @@ def validate(model, val_iter, summary_writer, training_controller, logger):
             imputation_loss_collector.append(
                 results["imputation_loss"].data.cpu().numpy()
             )
-
+        #concatena los batches
         evalX_collector = torch.cat(evalX_collector)
         evalMask_collector = torch.cat(evalMask_collector)
         imputations_collector = torch.cat(imputations_collector)
@@ -381,7 +384,7 @@ def validate(model, val_iter, summary_writer, training_controller, logger):
         "reconstruction_MAE": np.asarray(reconstruction_MAE_collector).mean(),
         "imputation_MAE": imputation_MAE.cpu().numpy().mean(),
     }
-    state_dict = training_controller("val", info_dict, logger)
+    state_dict = training_controller("val", info_dict, logger) # decide si el modelo actual es mejor, si debe guardarse, seguir entrenando, o hacer early stopping
     summary_write_into_tb(summary_writer, info_dict, state_dict["val_step"], "val")
     if args.param_searching_mode:
         nni.report_intermediate_result(info_dict["imputation_MAE"])
@@ -399,7 +402,7 @@ def validate(model, val_iter, summary_writer, training_controller, logger):
                 info_dict["imputation_MAE"],
             ),
         )
-        save_model(model, optimizer, state_dict, args, saving_path)
+        save_model(model, optimizer, state_dict, args, saving_path) # se guarda el modelo
         logger.info(f"Saved model -> {saving_path}")
     return state_dict
 
@@ -446,6 +449,7 @@ def test_trained_model(model, test_dataloader):
 
 
 def impute_all_missing_data(model, train_data, val_data, test_data):
+    # imputa todos los nan reales del dataset
     logger.info(f"Start imputing all missing data in all train/val/test sets...")
     model.eval()
     imputed_data_dict = {}
@@ -518,7 +522,7 @@ if __name__ == "__main__":
     args = parser.parse_args()
     assert os.path.exists(
         args.config_path
-    ), f'Given config file "{args.config_path}" does not exists'
+    ), f'Given config file "{args.config_path}" does not exist'
     # load settings from config file
     cfg = ConfigParser(interpolation=ExtendedInterpolation())
     cfg.read(args.config_path)
@@ -609,13 +613,14 @@ if __name__ == "__main__":
     ), f"optimizer type should be in {OPTIMIZER.keys()}, but get{args.optimizer_type}"
     assert args.device in ["cpu", "cuda"], "device should be cpu or cuda"
 
-    time_now = datetime.now().__format__("%Y-%m-%d_T%H:%M:%S")
+    time_now = datetime.now().__format__("%Y-%m-%d_T%H-%M-%S")
     args.model_saving, args.log_saving = check_saving_dir_for_model(args, time_now)
     logger = setup_logger(args.log_saving + "_" + time_now, "w")
     logger.info(f"args: {args}")
     logger.info(f"Config file path: {args.config_path}")
     logger.info(f"Model name: {args.model_name}")
 
+    # crea el unified dataloader
     unified_dataloader = UnifiedDataLoader(
         args.dataset_path,
         args.seq_len,
@@ -623,10 +628,10 @@ if __name__ == "__main__":
         args.model_type,
         args.batch_size,
         args.num_workers,
-        args.MIT,
+        args.MIT, artificial_missing_rate=args.artificial_missing_rate, gap_lens=args.gap_lens,
     )
     model = MODEL_DICT[args.model_type](**model_args)
-    args.total_params = sum(p.numel() for p in model.parameters() if p.requires_grad)
+    args.total_params = sum(p.numel() for p in model.parameters() if p.requires_grad) # cuenta los parametros
     logger.info(f"Num of total trainable params is: {args.total_params}")
 
     # if utilize GPU and GPU available, then move
@@ -659,7 +664,7 @@ if __name__ == "__main__":
         )
         logger.info("Entering training mode...")
         train_dataloader, val_dataloader = unified_dataloader.get_train_val_dataloader()
-        training_controller = Controller(args.early_stop_patience)
+        training_controller = Controller(args.early_stop_patience) # controla el early stopping
 
         train_set_size = unified_dataloader.train_set_size
         logger.info(

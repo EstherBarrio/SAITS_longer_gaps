@@ -121,50 +121,66 @@ class LoadValTestDataset(LoadDataset):
             assert ValueError, f"Error model type: {self.model_type}"
         return sample
 
+# defino esta fucncion para hacer huecos mas largos en los datos de train
+def block_starts_1d(obs, rate, gap_len):
+    """obs: bool [T] (True = dato real). Devuelve inicios de bloques de gap_len horas
+    totalmente observadas y sin solape ni contacto entre sí."""
+    T = len(obs)
+    if T < gap_len:
+        return []
+    expected = obs.sum() * rate / gap_len
+    n_blocks = int(expected) + int(np.random.random() < expected - int(expected))  # redondeo estocástico
+    if n_blocks == 0:
+        return []
+    valid = np.convolve(obs.astype(int), np.ones(gap_len, int), "valid") == gap_len
+    candidates = np.random.permutation(np.flatnonzero(valid))
+    margin = 1 if gap_len > 1 else 0          # para gap 1 se comporta como máscara puntual
+    taken = np.zeros(T, bool)
+    chosen = []
+    for s in candidates:
+        if len(chosen) >= n_blocks:
+            break
+        if taken[max(0, s - margin): min(T, s + gap_len + margin)].any():
+            continue
+        taken[s:s + gap_len] = True
+        chosen.append(s)
+    return chosen
+
 
 class LoadTrainDataset(LoadDataset):
     """Loading process of train set"""
-
-    def __init__(
-        self, file_path, seq_len, feature_num, model_type, masked_imputation_task
-    ):
-        super(LoadTrainDataset, self).__init__(
-            file_path, seq_len, feature_num, model_type
-        )
+    # def __init__ ha sido modificada con respecto a la original
+    def __init__(self, file_path, seq_len, feature_num, model_type, masked_imputation_task,
+                     artificial_missing_rate=0.2, gap_lens=(1,), target_features=None):
+        super().__init__(file_path, seq_len, feature_num, model_type)
         self.masked_imputation_task = masked_imputation_task
-        if masked_imputation_task:
-            self.artificial_missing_rate = 0.2
-            assert (
-                0 < self.artificial_missing_rate < 1
-            ), "artificial_missing_rate should be greater than 0 and less than 1"
-
-        with h5py.File(self.file_path, "r") as hf:  # read data from h5 file
+        self.artificial_missing_rate = artificial_missing_rate
+        self.gap_lens = [g for g in gap_lens if g <= seq_len // 2]
+        assert len(self.gap_lens) > 0, "ningún gap_len cabe en seq_len // 2"
+        self.target_features = target_features
+        with h5py.File(self.file_path, "r") as hf:
             self.X = hf["train"]["X"][:]
+            if self.target_features is None and "pollutant_indices" in hf:
+                self.target_features = hf["pollutant_indices"][:].tolist()
+        if self.target_features is None:
+            self.target_features = list(range(feature_num))
 
     def __len__(self):
         return len(self.X)
 
     def __getitem__(self, idx):
-        X = self.X[idx]
+        X = self.X[idx]                                   # [seq_len, feature_num]
         if self.masked_imputation_task:
-            X = X.reshape(-1)
-            indices = np.where(~np.isnan(X))[0].tolist()
-            indices = np.random.choice(
-                indices,
-                round(len(indices) * self.artificial_missing_rate),
-            )
             X_hat = np.copy(X)
-            X_hat[indices] = np.nan  # mask values selected by indices
+            gap_len = int(np.random.choice(self.gap_lens))   # tamaño de hueco distinto en cada muestra
+            for f in self.target_features:                   # solo contaminantes, eje temporal
+                for s in block_starts_1d(~np.isnan(X[:, f]), self.artificial_missing_rate, gap_len):
+                    X_hat[s:s + gap_len, f] = np.nan
             missing_mask = (~np.isnan(X_hat)).astype(np.float32)
             indicating_mask = ((~np.isnan(X)) ^ (~np.isnan(X_hat))).astype(np.float32)
             X = np.nan_to_num(X)
             X_hat = np.nan_to_num(X_hat)
-            # reshape into time series
-            X = X.reshape(self.seq_len, self.feature_num)
-            X_hat = X_hat.reshape(self.seq_len, self.feature_num)
-            missing_mask = missing_mask.reshape(self.seq_len, self.feature_num)
-            indicating_mask = indicating_mask.reshape(self.seq_len, self.feature_num)
-
+            # (ya no hace falta reshape: X, X_hat y las máscaras tienen forma [seq_len, feature_num])
             if self.model_type in ["Transformer", "SAITS"]:
                 sample = (
                     torch.tensor(idx),
@@ -344,7 +360,7 @@ class UnifiedDataLoader:
         self.train_loader = DataLoader(
             self.train_dataset,
             self.batch_size,
-            shuffle=True,
+            shuffle=True, #las secuencias se mezclan, pero los instantes temporales dentro de una propia secuencia no se desordenan 
             num_workers=self.num_workers,
         )
         self.val_loader = DataLoader(

@@ -1,0 +1,7 @@
+2026-09-07 12:16:35,330 - args: Namespace(config_path='configs/AirQuality_SAITS_best.ini', test_mode=False, param_searching_mode=False, dataset_base_dir='generated_datasets', result_saving_base_dir='NIPS_results', seq_len=24, batch_size=128, num_workers=4, feature_num=132, dataset_name='AirQuality_seqlen24_01masked', dataset_path='generated_datasets\\AirQuality_seqlen24_01masked', eval_every_n_steps=7, MIT=True, ORT=True, lr=0.0008821387950693266, optimizer_type='adam', weight_decay=0.0, device='cuda', epochs=10000, early_stop_patience=30, model_saving_strategy='best', max_norm=0.0, imputation_loss_weight=1.0, reconstruction_loss_weight=1.0, model_name='AirQuality_SAITS_best', model_type='SAITS', input_with_mask=True, n_groups=1, n_group_inner_layers=1, param_sharing_strategy='inner_group', d_model=512, d_inner=512, n_head=4, d_k=128, d_v=64, dropout=0.0, diagonal_attention_mask=True, model_saving='NIPS_results\\AirQuality_SAITS_best\\models\\2026-09-07_T12-16-35', log_saving='NIPS_results\\AirQuality_SAITS_best\\logs')
+2026-09-07 12:16:35,330 - Config file path: configs/AirQuality_SAITS_best.ini
+2026-09-07 12:16:35,330 - Model name: AirQuality_SAITS_best
+2026-09-07 12:16:35,402 - Num of total trainable params is: 3072656
+2026-09-07 12:16:35,402 - Creating adam optimizer...
+2026-09-07 12:16:39,062 - Entering training mode...
+2026-09-07 12:16:39,139 - train set len is 850, batch size is 128,so each epoch has 7 steps
