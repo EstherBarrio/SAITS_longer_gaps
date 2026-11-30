@@ -57,9 +57,9 @@
 
 # generate Air Quality Palau Reial dataset
 python gene_AirQuality.py \
-  --file_path "C:/Users/usuario/Desktop/AIRE/imputation/dataset_final_SAITS.csv" \
-  --seq_len 48 \
+  --file_path "C:/Users/usuario/Desktop/AIRE/imputation/dataset_SAITS_definitivo.csv" \
+  --seq_len 12 \
   --artificial_missing_rate 0.1 \
-  --dataset_name AirQualityMinistry_seqlen48_gaplen12_01masked \
-  --gap_len 12 \
+  --dataset_name AirQualityMinistry_seqlen12_gaplen1_01masked \
+  --gap_len 1 \
   --saving_path ../generated_datasets

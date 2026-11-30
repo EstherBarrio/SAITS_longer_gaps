@@ -15,13 +15,14 @@ import pandas as pd
 from sklearn.preprocessing import StandardScaler
 from tsdb import pickle_dump
 
-sys.path.append("..")
+#sys.path.append("..")
+current_dir = os.path.dirname(os.path.abspath(__file__))
+parent_dir = os.path.dirname(current_dir)
+sys.path.append(parent_dir)
 from modeling.utils import setup_logger
 from dataset_generating_scripts.data_processing_utils import (
-    window_truncate,
-    add_artificial_mask,
-    saving_into_h5,
-)
+    window_truncate, add_artificial_mask, saving_into_h5, estimate_gap_model, make_gap_model)
+
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Generate custom air quality dataset from a single CSV")
@@ -33,25 +34,24 @@ if __name__ == "__main__":
         default=0.1,
     )
     parser.add_argument("--seq_len", help="sequence length", type=int, default=24)
-    parser.add_argument(
-        "--dataset_name",
+    parser.add_argument("--dataset_name",
         help="name of generated dataset, will be the name of saving dir",
         type=str,
         default="mi_dataset_custom",
     )
-    parser.add_argument(
-        "--gap_len",
+    parser.add_argument("--gap_len",
         help="length of continuous missing gaps",
         type=int,
         default=1,
     )
-    parser.add_argument(
-            "--val_gap_lens", type=int, nargs="+", 
-            help="gap lengths for the val set (one chosen at random per window); defaults to --gap_len", default="None"
-        )
-    parser.add_argument(
-        "--saving_path", type=str, help="parent dir of generated dataset", default="."
-    )
+    parser.add_argument("--val_gap_lens", type=int, nargs="+", 
+        help="gap lengths for the val set (one chosen at random per window); defaults to --gap_len", default=None)
+    parser.add_argument("--saving_path", type=str, help="parent dir of generated dataset", default=".")
+    parser.add_argument("--realistic_gaps", action="store_true")
+    parser.add_argument("--fixed_gap_len", type=int, default=None)
+    parser.add_argument("--coincidence", choices=["empirical", "all", "none"], default="empirical")
+    parser.add_argument("--seed", type=int, default=42)
+
     args = parser.parse_args()
 
     if args.val_gap_lens is None:
@@ -127,9 +127,18 @@ if __name__ == "__main__":
         i for i in range(len(args.feature_names)) 
         if i not in pollutant_indices
     ]
-
     logger.info(f"Índices de contaminantes (sí tendrán máscara artificial): {pollutant_indices}")
     logger.info(f"Índices sin máscara artificial: {non_pollutant_indices}")
+
+    gap_model = None
+    if args.realistic_gaps:
+        if args.fixed_gap_len is not None:
+            assert args.fixed_gap_len <= args.seq_len // 2, "el hueco fijo debe caber en seq_len // 2"
+        nan_train = train_set[args.feature_names].iloc[:, pollutant_indices].isna().to_numpy()
+        gap_model = make_gap_model(estimate_gap_model(nan_train),
+                                fixed_len=args.fixed_gap_len, coincidence=args.coincidence)
+
+
 
     # Función auxiliar para procesar un conjunto (train, val o test) dividiendo las columnas
     def process_split_set(data_X, set_name):
@@ -138,8 +147,15 @@ if __name__ == "__main__":
 
         # Llamamos a la función oficial de la librería
         gap = args.val_gap_lens if set_name == "val" else args.gap_len
-        result_dict = add_artificial_mask(X_pollutants, args.artificial_missing_rate, set_name, gap_len=gap)
-        #result_dict = add_artificial_mask(X_pollutants, args.artificial_missing_rate, set_name, gap_len=args.gap_len)
+        #result_dict = add_artificial_mask(X_pollutants, args.artificial_missing_rate, set_name, gap_len=gap)
+        if args.realistic_gaps and set_name != "train":
+            seed = args.seed + (1 if set_name == "val" else 2)   # val y test distintos
+            result_dict = add_artificial_mask(
+                X_pollutants, args.artificial_missing_rate, set_name,
+                gap_model=gap_model, feature_idx=range(X_pollutants.shape[2]), seed=seed)
+        else:
+            gap = args.val_gap_lens if set_name == "val" else args.gap_len
+            result_dict = add_artificial_mask(X_pollutants, args.artificial_missing_rate, set_name, gap_len=gap)
 
         if X_others is not None:
             others_missing_mask = (~np.isnan(X_others)).astype(np.float32)
@@ -216,5 +232,10 @@ if __name__ == "__main__":
     saving_into_h5(dataset_saving_dir, processed_data, classification_dataset=False)
     with h5py.File(os.path.join(dataset_saving_dir, "datasets.h5"), "a") as hf:
         hf.create_dataset("pollutant_indices", data=np.array(pollutant_indices))
-    pickle_dump(scaler, os.path.join(dataset_saving_dir, 'scaler'))
+        if gap_model is not None:
+            hf.create_dataset("gap_cond", data=gap_model["cond"])
+            hf.create_dataset("gap_lengths_flat", data=np.concatenate(gap_model["lengths"]))
+            hf.create_dataset("gap_lengths_sizes", data=np.array([len(l) for l in gap_model["lengths"]]))
+            hf.create_dataset("gap_train_rate", data=args.artificial_missing_rate)
+    #pickle_dump(scaler, os.path.join(dataset_saving_dir, 'scaler'))
     logger.info(f"All done. Saved to {dataset_saving_dir}.")

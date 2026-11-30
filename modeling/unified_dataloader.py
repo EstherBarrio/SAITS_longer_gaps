@@ -146,24 +146,112 @@ def block_starts_1d(obs, rate, gap_len):
         chosen.append(s)
     return chosen
 
+# ══════════════════════════════════════════════════════════════════════════
+#  Huecos de entrenamiento realistas (longitudes empíricas + simultaneidad)
+#  Duplica la lógica de data_processing_utils.add_artificial_mask(gap_model=...),
+#  pero por ventana, porque el dataloader trabaja muestra a muestra.
+# ══════════════════════════════════════════════════════════════════════════
+class RealisticGapModel:
+    """Longitudes empíricas de hueco por contaminante + P(j falta | i falta).
+    Se guarda en datasets.h5 (gap_cond, gap_lengths_flat, gap_lengths_sizes) al generar el dataset."""
+
+    def __init__(self, lengths, cond, max_gap_len):
+        self.cond = np.asarray(cond, float)
+        pools = [np.asarray(l, int) for l in lengths]
+        self.pools = [p[p <= max_gap_len] for p in pools]   # lo que no cabe en la ventana se descarta
+        self.can_seed = np.array([len(p) > 0 for p in self.pools])
+        if not self.can_seed.any():
+            raise ValueError(f"Ningún hueco del gap_model cabe en seq_len // 2 = {max_gap_len}.")
+        # nº medio de celdas enmascaradas por evento (semilla repartida entre contaminantes con pool)
+        cells = [p.mean() * (1 + self.cond[i].sum() - self.cond[i, i]) if len(p) else 0.0
+                 for i, p in enumerate(self.pools)]
+        self.mean_event_cells = float(np.sum(cells) / max(int(self.can_seed.sum()), 1))
+
+    @classmethod
+    def from_h5(cls, hf, max_gap_len):
+        if "gap_cond" not in hf:
+            return None
+        flat, sizes = hf["gap_lengths_flat"][:], hf["gap_lengths_sizes"][:]
+        lengths = np.split(flat, np.cumsum(sizes)[:-1])
+        return cls(lengths, hf["gap_cond"][:], max_gap_len)
+
+
+def realistic_gap_window(X, target_features, model, rate, rng, max_window_frac=0.5, max_retries=5):
+    """X: [seq_len, F] con NaN en lo faltante real. Devuelve X_hat con huecos artificiales.
+    Nº de eventos ~ Poisson(rate * celdas_observadas / celdas_medias_por_evento): la tasa se cumple
+    EN MEDIA (algunas ventanas sin huecos y otras con uno largo), igual que en val/test."""
+    L = X.shape[0]
+    cols = list(target_features)
+    P = len(cols)
+    obs = ~np.isnan(X[:, cols])
+    n_obs = int(obs.sum())
+    X_hat = np.copy(X)
+    if n_obs == 0 or not model.can_seed.any():
+        return X_hat
+    n_events = rng.poisson(rate * n_obs / model.mean_event_cells)
+    taken = np.zeros_like(obs)
+    cap = max_window_frac * n_obs
+    masked = 0
+    for _ in range(n_events):
+        for _try in range(max_retries):
+            w = (obs & ~taken).sum(0) * model.can_seed
+            if w.sum() == 0:
+                break
+            i = int(rng.choice(P, p=w / w.sum()))
+            g = int(rng.choice(model.pools[i]))
+            blocked = np.convolve(taken[:, i].astype(int), np.ones(3, int), "same") > 0
+            ok = obs[:, i] & ~blocked
+            valid = np.flatnonzero(np.convolve(ok.astype(int), np.ones(g, int), "valid") == g)
+            if len(valid) == 0:
+                continue
+            s = int(rng.choice(valid))
+            cells = np.zeros((L, P), bool)
+            for j in range(P):
+                if j == i or rng.random() < model.cond[i, j]:
+                    cells[s:s + g, j] = obs[s:s + g, j] & ~taken[s:s + g, j]
+            new = int(cells.sum())
+            if new == 0 or masked + new > cap:
+                continue
+            taken |= cells
+            masked += new
+            break
+    rows, cs = np.nonzero(taken)
+    X_hat[rows, np.asarray(cols)[cs]] = np.nan
+    return X_hat
+
 
 class LoadTrainDataset(LoadDataset):
     """Loading process of train set"""
     # def __init__ ha sido modificada con respecto a la original
     def __init__(self, file_path, seq_len, feature_num, model_type, masked_imputation_task,
-                     artificial_missing_rate=0.2, gap_lens=(1,), target_features=None):
+                     artificial_missing_rate=None, gap_lens=(1,), target_features=None,
+                     realistic_gaps=None, max_window_frac=0.5):
         super().__init__(file_path, seq_len, feature_num, model_type)
         self.masked_imputation_task = masked_imputation_task
-        self.artificial_missing_rate = artificial_missing_rate
         self.gap_lens = [g for g in gap_lens if g <= seq_len // 2]
         assert len(self.gap_lens) > 0, "ningún gap_len cabe en seq_len // 2"
         self.target_features = target_features
+        self.realistic_gaps = realistic_gaps
+        self.max_window_frac = max_window_frac
+        self.gap_model = None
         with h5py.File(self.file_path, "r") as hf:
             self.X = hf["train"]["X"][:]
             if self.target_features is None and "pollutant_indices" in hf:
                 self.target_features = hf["pollutant_indices"][:].tolist()
+            if self.realistic_gaps is not False:      # None = autodetectar; True = exigir; False = modo antiguo
+                self.gap_model = RealisticGapModel.from_h5(hf, seq_len // 2)
+            if artificial_missing_rate is None:
+                artificial_missing_rate = float(hf["gap_train_rate"][()]) \
+                    if (self.gap_model is not None and "gap_train_rate" in hf) else 0.2
+            self.artificial_missing_rate = artificial_missing_rate
         if self.target_features is None:
             self.target_features = list(range(feature_num))
+        if self.realistic_gaps and self.gap_model is None:
+            raise ValueError("realistic_gaps=True pero datasets.h5 no contiene gap_cond/gap_lengths_*: "
+                             "regenera el dataset con --realistic_gaps.")
+        if self.gap_model is not None:
+            assert len(self.target_features) == len(self.gap_model.pools), \
+                "target_features no coincide con las columnas del gap_model"
 
     def __len__(self):
         return len(self.X)
@@ -172,10 +260,15 @@ class LoadTrainDataset(LoadDataset):
         X = self.X[idx]                                   # [seq_len, feature_num]
         if self.masked_imputation_task:
             X_hat = np.copy(X)
-            gap_len = int(np.random.choice(self.gap_lens))   # tamaño de hueco distinto en cada muestra
-            for f in self.target_features:                   # solo contaminantes, eje temporal
-                for s in block_starts_1d(~np.isnan(X[:, f]), self.artificial_missing_rate, gap_len):
-                    X_hat[s:s + gap_len, f] = np.nan
+            if self.gap_model is not None:
+                rng = np.random.default_rng(np.random.randint(2**31 - 1))  # reproducible con np.random.seed
+                X_hat = realistic_gap_window(X, self.target_features, self.gap_model,
+                                             self.artificial_missing_rate, rng, self.max_window_frac)
+            else:
+                gap_len = int(np.random.choice(self.gap_lens))   # tamaño de hueco distinto en cada muestra
+                for f in self.target_features:                   # solo contaminantes, eje temporal
+                    for s in block_starts_1d(~np.isnan(X[:, f]), self.artificial_missing_rate, gap_len):
+                        X_hat[s:s + gap_len, f] = np.nan
             missing_mask = (~np.isnan(X_hat)).astype(np.float32)
             indicating_mask = ((~np.isnan(X)) ^ (~np.isnan(X_hat))).astype(np.float32)
             X = np.nan_to_num(X)
@@ -322,6 +415,9 @@ class UnifiedDataLoader:
         batch_size=1024,
         num_workers=4,
         masked_imputation_task=False,
+        artificial_missing_rate=None,
+        gap_lens=(1,),
+        realistic_gaps=None,
     ):
         """
         dataset_path: path of directory storing h5 dataset;
@@ -331,6 +427,9 @@ class UnifiedDataLoader:
         num_workers: num of subprocesses for data loading;
         model_type: model type, determine returned values;
         masked_imputation_task: whether to return data for masked imputation task, only for training/validation sets;
+        artificial_missing_rate / gap_lens: máscara de entrenamiento (modo antiguo);
+        realistic_gaps: None = usar el gap_model de datasets.h5 si existe (y su tasa gap_train_rate), True = exigirlo,
+        False = modo antiguo; en modo realista se ignora gap_lens;
         """
         self.dataset_path = os.path.join(dataset_path, "datasets.h5")
         self.seq_len = seq_len
@@ -339,6 +438,9 @@ class UnifiedDataLoader:
         self.num_workers = num_workers
         self.model_type = model_type
         self.masked_imputation_task = masked_imputation_task
+        self.artificial_missing_rate = artificial_missing_rate
+        self.gap_lens = gap_lens
+        self.realistic_gaps = realistic_gaps
 
         self.train_dataset, self.train_loader, self.train_set_size = None, None, None
         self.val_dataset, self.val_loader, self.val_set_size = None, None, None
@@ -351,6 +453,9 @@ class UnifiedDataLoader:
             self.feature_num,
             self.model_type,
             self.masked_imputation_task,
+            artificial_missing_rate=self.artificial_missing_rate,
+            gap_lens=self.gap_lens,
+            realistic_gaps=self.realistic_gaps,
         )
         self.val_dataset = LoadValTestDataset(
             self.dataset_path, "val", self.seq_len, self.feature_num, self.model_type
