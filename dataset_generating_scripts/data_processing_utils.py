@@ -167,13 +167,19 @@ def estimate_gap_model(nan_mask):
 def make_gap_model(gap_model, fixed_len=None, coincidence="empirical"):
     """Variante controlada del modelo estimado con estimate_gap_model.
 
-    fixed_len   : None → longitudes empíricas; int → todos los huecos miden exactamente fixed_len.
+    fixed_len   : None → longitudes empíricas; int → todos los huecos miden exactamente fixed_len;
+                  lista → cada hueco mide una de esas longitudes, elegida al azar.
     coincidence : "empirical" → P(j falta | i falta) de los datos reales;
                   "all"       → todos los contaminantes fallan siempre a la vez;
                   "none"      → cada contaminante falla de forma independiente.
     """
     P = len(gap_model["lengths"])
-    lengths = gap_model["lengths"] if fixed_len is None else [np.array([int(fixed_len)])] * P
+    if fixed_len is None:
+        lengths = gap_model["lengths"]
+    else:                                              # int o lista de enteros (uno al azar por evento)
+        lens = np.atleast_1d(fixed_len).astype(int)
+        lengths = [lens.copy() for _ in range(P)]    
+        
     if coincidence == "empirical":
         cond = np.asarray(gap_model["cond"], float)
     elif coincidence == "all":
@@ -233,7 +239,8 @@ def _inject_realistic_gaps(X, rate, gap_model, feature_idx, max_gap_len, max_win
         cells = np.zeros((L, P), bool)
         for j in range(P):
             if j == i or rng.random() < cond[i, j]:
-                cells[s:s + g, j] = obs[n, s:s + g, j] & ~taken[n, s:s + g, j]
+                near_j = np.convolve(taken[n, :, j].astype(int), np.ones(3, int), "same") > 0  # sin contacto entre huecos
+                cells[s:s + g, j] = obs[n, s:s + g, j] & ~near_j[s:s + g]
         new = int(cells.sum())
         if new == 0 or win_masked[n] + new > cap[n]:
             continue
