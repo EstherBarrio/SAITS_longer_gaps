@@ -169,12 +169,14 @@ class RealisticGapModel:
 
     @classmethod
     def from_h5(cls, hf, max_gap_len):
-        if "gap_cond" not in hf:
+        """Modelo para ENTRENAMIENTO: usa gap_train_* si existe (longitudes de train distintas de las de
+        val/test, ver --train_gap_lens); si no, el mismo gap_* que val/test."""
+        pre = "gap_train_" if "gap_train_cond" in hf else "gap_"
+        if pre + "cond" not in hf:
             return None
-        flat, sizes = hf["gap_lengths_flat"][:], hf["gap_lengths_sizes"][:]
+        flat, sizes = hf[pre + "lengths_flat"][:], hf[pre + "lengths_sizes"][:]
         lengths = np.split(flat, np.cumsum(sizes)[:-1])
-        return cls(lengths, hf["gap_cond"][:], max_gap_len)
-
+        return cls(lengths, hf[pre + "cond"][:], max_gap_len)
 
 def realistic_gap_window(X, target_features, model, rate, rng, max_window_frac=0.5, max_retries=5):
     """X: [seq_len, F] con NaN en lo faltante real. Devuelve X_hat con huecos artificiales.
@@ -208,7 +210,8 @@ def realistic_gap_window(X, target_features, model, rate, rng, max_window_frac=0
             cells = np.zeros((L, P), bool)
             for j in range(P):
                 if j == i or rng.random() < model.cond[i, j]:
-                    cells[s:s + g, j] = obs[s:s + g, j] & ~taken[s:s + g, j]
+                    near_j = np.convolve(taken[:, j].astype(int), np.ones(3, int), "same") > 0  # sin contacto entre huecos
+                    cells[s:s + g, j] = obs[s:s + g, j] & ~near_j[s:s + g]
             new = int(cells.sum())
             if new == 0 or masked + new > cap:
                 continue
