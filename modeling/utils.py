@@ -252,7 +252,7 @@ def save_model(model, optimizer, model_state_info, args, saving_path):
 
 
 def load_model(model, checkpoint_path, logger):
-    checkpoint = torch.load(checkpoint_path)
+    checkpoint = torch.load(checkpoint_path, weights_only=False)
     model.load_state_dict(checkpoint["model_state_dict"])
     logger.info(f"Already restored model from checkpoint: {checkpoint_path}")
     return model
@@ -262,7 +262,7 @@ def load_model_saved_with_module(model, checkpoint_path, logger):
     """
     To load models those are trained in parallel and saved with module (need to remove 'module.'
     """
-    checkpoint = torch.load(checkpoint_path)
+    checkpoint = torch.load(checkpoint_path, weights_only=False)
     new_state_dict = dict()
     for k, v in checkpoint["model_state_dict"].items():
         name = k[7:]  # remove `module.`
