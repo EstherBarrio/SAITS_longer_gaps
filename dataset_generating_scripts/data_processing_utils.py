@@ -230,17 +230,19 @@ def _inject_realistic_gaps(X, rate, gap_model, feature_idx, max_gap_len, max_win
             continue
         i = rng.choice(P, p=w / w.sum())
         g = int(rng.choice(pools[i]))
-        blocked = np.convolve(taken[n, :, i].astype(int), np.ones(3, int), "same") > 0
-        ok = obs[n, :, i] & ~blocked
-        valid = np.flatnonzero(np.convolve(ok.astype(int), np.ones(g, int), "valid") == g)
+        # posiciones válidas: g celdas observadas SIN contacto (±1 paso) con huecos reales ni artificiales
+        bad_i = np.convolve((taken[n, :, i] | ~obs[n, :, i]).astype(int), np.ones(3, int), "same") > 0
+        valid = np.flatnonzero(np.convolve((~bad_i).astype(int), np.ones(g, int), "valid") == g)
         if len(valid) == 0:
             continue
         s = int(rng.choice(valid))
         cells = np.zeros((L, P), bool)
         for j in range(P):
             if j == i or rng.random() < cond[i, j]:
-                near_j = np.convolve(taken[n, :, j].astype(int), np.ones(3, int), "same") > 0  # sin contacto entre huecos
-                cells[s:s + g, j] = obs[n, s:s + g, j] & ~near_j[s:s + g]
+                # el contaminante j solo se enmascara si TODO su tramo está libre y sin contacto con otro hueco
+                bad_j = np.convolve((taken[n, :, j] | ~obs[n, :, j]).astype(int), np.ones(3, int), "same") > 0
+                if not bad_j[s:s + g].any():
+                    cells[s:s + g, j] = True
         new = int(cells.sum())
         if new == 0 or win_masked[n] + new > cap[n]:
             continue
