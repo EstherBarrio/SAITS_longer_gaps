@@ -9,6 +9,7 @@ import os
 import sys
 import h5py
 import numpy as np
+import pickle
 np.random.seed(42)
 
 import pandas as pd
@@ -33,6 +34,8 @@ if __name__ == "__main__":
         type=float,
         default=0.1,
     )
+    parser.add_argument("--train_missing_rate", type=float, default=None,
+                    help="tasa de huecos artificiales en train; por defecto igual a --artificial_missing_rate")
     parser.add_argument("--seq_len", help="sequence length", type=int, default=24)
     parser.add_argument("--dataset_name",
         help="name of generated dataset, will be the name of saving dir",
@@ -49,6 +52,8 @@ if __name__ == "__main__":
     parser.add_argument("--saving_path", type=str, help="parent dir of generated dataset", default=".")
     parser.add_argument("--realistic_gaps", action="store_true")
     parser.add_argument("--fixed_gap_len", type=int, default=None)
+    parser.add_argument("--train_gap_lens", type=int, nargs="+", default=None,
+                    help="train gap lengths; val/test use --fixed_gap_len")
     parser.add_argument("--coincidence", choices=["empirical", "all", "none"], default="empirical")
     parser.add_argument("--seed", type=int, default=42)
 
@@ -130,14 +135,16 @@ if __name__ == "__main__":
     logger.info(f"Índices de contaminantes (sí tendrán máscara artificial): {pollutant_indices}")
     logger.info(f"Índices sin máscara artificial: {non_pollutant_indices}")
 
-    gap_model = None
+    gap_model, train_gap_model = None, None
     if args.realistic_gaps:
         if args.fixed_gap_len is not None:
             assert args.fixed_gap_len <= args.seq_len // 2, "el hueco fijo debe caber en seq_len // 2"
         nan_train = train_set[args.feature_names].iloc[:, pollutant_indices].isna().to_numpy()
-        gap_model = make_gap_model(estimate_gap_model(nan_train),
-                                fixed_len=args.fixed_gap_len, coincidence=args.coincidence)
-
+        base_model = estimate_gap_model(nan_train)
+        gap_model = make_gap_model(base_model, fixed_len=args.fixed_gap_len, coincidence=args.coincidence)
+        if args.train_gap_lens:
+            assert max(args.train_gap_lens) <= args.seq_len // 2, "las longitudes de train deben caber en seq_len // 2"
+            train_gap_model = make_gap_model(base_model, fixed_len=args.train_gap_lens, coincidence=args.coincidence)
 
 
     # Función auxiliar para procesar un conjunto (train, val o test) dividiendo las columnas
@@ -236,6 +243,14 @@ if __name__ == "__main__":
             hf.create_dataset("gap_cond", data=gap_model["cond"])
             hf.create_dataset("gap_lengths_flat", data=np.concatenate(gap_model["lengths"]))
             hf.create_dataset("gap_lengths_sizes", data=np.array([len(l) for l in gap_model["lengths"]]))
-            hf.create_dataset("gap_train_rate", data=args.artificial_missing_rate)
+            hf.create_dataset("gap_train_rate",
+                  data=args.train_missing_rate if args.train_missing_rate is not None
+                  else args.artificial_missing_rate)
+        if train_gap_model is not None:
+            hf.create_dataset("gap_train_cond", data=train_gap_model["cond"])
+            hf.create_dataset("gap_train_lengths_flat", data=np.concatenate(train_gap_model["lengths"]))
+            hf.create_dataset("gap_train_lengths_sizes", data=np.array([len(l) for l in train_gap_model["lengths"]]))
     #pickle_dump(scaler, os.path.join(dataset_saving_dir, 'scaler'))
+    with open(os.path.join(dataset_saving_dir, "scaler"), "wb") as f:
+        pickle.dump(scaler, f)
     logger.info(f"All done. Saved to {dataset_saving_dir}.")
